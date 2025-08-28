@@ -1,40 +1,42 @@
-import * as chains from "viem/chains";
+import { defineChain } from 'viem';
 
-export type BaseConfig = {
-  targetNetworks: readonly chains.Chain[];
-  pollingInterval: number;
-  alchemyApiKey: string;
-  rpcOverrides?: Record<number, string>;
-  walletConnectProjectId: string;
-  onlyLocalBurnerWallet: boolean;
-};
-
-export type ScaffoldConfig = BaseConfig;
-
-export const DEFAULT_ALCHEMY_API_KEY = "oKxs-03sij-U_N0iOlrSsZFr29-IqbuF";
+export const ShakaLaka_chain = defineChain({
+  id: 1313161895,
+  name: 'ShakaLaka Chain',
+  network: 'shakalaka-chain', // lowercased and kebab-case recommended for compatibility
+  nativeCurrency: {
+    decimals: 18,
+    name: 'ShakaLaka Token',
+    symbol: 'LAKA',
+  },
+  rpcUrls: {
+    default: {
+      http: ['https://0x4e4542a7.rpc.aurora-cloud.dev'],
+      webSocket: ['wss://0x4e4542a7.rpc.aurora-cloud.dev'],
+    },
+    public: {
+      http: ['https://0x4e4542a7.rpc.aurora-cloud.dev'],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: 'Explorer',
+      url: 'https://0x4e4542a7.explorer.aurora-cloud.dev',
+    },
+  },
+});
 
 const scaffoldConfig = {
-  // The networks on which your DApp is live
-  targetNetworks: [chains.hardhat],
-  // The interval at which your front-end polls the RPC servers for new data (it has no effect if you only target the local network (default is 4000))
+  // Only your custom ShakaLaka chain; excludes sepolia or others
+  targetNetworks: [ShakaLaka_chain],
   pollingInterval: 30000,
-  // This is ours Alchemy's default API key.
-  // You can get your own at https://dashboard.alchemyapi.io
-  // It's recommended to store it in an env variable:
-  // .env.local for local testing, and in the Vercel/system env config for live apps.
-  alchemyApiKey: process.env.NEXT_PUBLIC_ALCHEMY_API_KEY || DEFAULT_ALCHEMY_API_KEY,
-  // If you want to use a different RPC for a specific network, you can add it here.
-  // The key is the chain ID, and the value is the HTTP RPC URL
-  rpcOverrides: {
-    // Example:
-    // [chains.mainnet.id]: "https://mainnet.buidlguidl.com",
-  },
-  // This is ours WalletConnect's default project ID.
-  // You can get your own at https://cloud.walletconnect.com
-  // It's recommended to store it in an env variable:
-  // .env.local for local testing, and in the Vercel/system env config for live apps.
-  walletConnectProjectId: process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID || "3a8170812b534d0ff9d794f19a901d64",
-  onlyLocalBurnerWallet: true,
-} as const satisfies ScaffoldConfig;
+  alchemyApiKey:
+    process.env.NEXT_PUBLIC_ALCHEMY_API_KEY || 'oKxs-03sij-U_N0iOlrSsZFr29-IqbuF',
+  rpcOverrides: {},
+  walletConnectProjectId:
+    process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID ||
+    '3a8170812b534d0ff9d794f19a901d64',
+  onlyLocalBurnerWallet: false,
+} as const;
 
 export default scaffoldConfig;

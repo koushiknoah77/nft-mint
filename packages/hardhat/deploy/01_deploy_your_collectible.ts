@@ -2,42 +2,41 @@ import { HardhatRuntimeEnvironment } from "hardhat/types";
 import { DeployFunction } from "hardhat-deploy/types";
 import { Contract } from "ethers";
 
-/**
- * Deploys a contract named "YourCollectible" using the deployer account and
- * constructor arguments set to the deployer address
- *
- * @param hre HardhatRuntimeEnvironment object.
- */
-const deployYourCollectible: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
-  /*
-    On localhost, the deployer account is the one that comes with Hardhat, which is already funded.
+const deployYourCollectible: DeployFunction = async function (
+  hre: HardhatRuntimeEnvironment
+) {
+  const { deployments, getNamedAccounts, ethers, network } = hre;
+  const { deploy } = deployments;
+  const { deployer } = await getNamedAccounts();
 
-    When deploying to live networks (e.g `yarn deploy --network sepolia`), the deployer account
-    should have sufficient balance to pay for the gas fees for contract creation.
+  console.log(`\n🚀 Deploying YourCollectible to ${network.name}...`);
+  console.log(`👤 Deployer: ${deployer}`);
 
-    You can generate a random account with `yarn generate` which will fill DEPLOYER_PRIVATE_KEY
-    with a random private key in the .env file (then used on hardhat.config.ts)
-    You can run the `yarn account` command to check your balance in every network.
-  */
-  const { deployer } = await hre.getNamedAccounts();
-  const { deploy } = hre.deployments;
-
-  await deploy("YourCollectible", {
+  // Deploy
+  const deployment = await deploy("YourCollectible", {
     from: deployer,
-    // Contract constructor arguments
-    args: [],
+    args: [], // no constructor args
     log: true,
-    // autoMine: can be passed to the deploy function to make the deployment process faster on local networks by
-    // automatically mining the contract deployment transaction. There is no effect on live networks.
     autoMine: true,
   });
 
-  // Get the deployed contract to interact with it after deploying.
-  const yourCollectible = await hre.ethers.getContract<Contract>("YourCollectible", deployer);
+  console.log(`✅ YourCollectible deployed at: ${deployment.address}`);
+
+  // Attach contract instance
+  const yourCollectible: Contract = await ethers.getContract("YourCollectible", deployer);
+
+  // Optional: do some setup after deploy (e.g. mint a test NFT)
+  // const tx = await yourCollectible.safeMint(deployer, "ipfs://...");
+  // await tx.wait();
+  // console.log(`🎨 Minted test NFT to ${deployer}`);
+
+  // Print explorer link if available
+  if (network.name === "sepolia") {
+    console.log(`🔗 Explorer: https://sepolia.etherscan.io/address/${deployment.address}`);
+  } else if (network.name === "ShakaLaka_chain") {
+    console.log(`🔗 Explorer: https://0x4e4542a7.explorer.aurora-cloud.dev/address/${deployment.address}`);
+  }
 };
 
 export default deployYourCollectible;
-
-// Tags are useful if you have multiple deploy files and only want to run one of them.
-// e.g. yarn deploy --tags YourCollectible
 deployYourCollectible.tags = ["YourCollectible"];
